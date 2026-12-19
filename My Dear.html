@@ -2,18 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141033">
 <title>A Universe Called Divya</title>
+<meta name="claude:search" content="An interactive love letter drawn as a constellation. Tap seven stars to read short messages, then find a letter, long-distance quotes and open-when notes, all on a deep violet night sky.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300&display=swap');
-:root{--sky:#141033;--star:#fff3cf;--rose:#ff9fb2;--ink:#ded8f5}
+:root{--sky:#141033;--star:#fff3cf;--rose:#ff9fb2;--ink:#ded8f5;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--sky);color:var(--ink);font:300 1.05rem/1.7 Fraunces,Georgia,serif;text-align:center}
-main{max-width:620px;margin:auto;padding:36px 20px 70px}
-h1{font-weight:300;font-style:italic;font-size:clamp(3.6rem,18vw,6.5rem);line-height:1;margin:0;color:var(--star)}
-h2{font-weight:300;color:var(--rose);font-size:1.7rem;margin:0 0 8px}
+body{margin:0;color:var(--ink);font:300 1.05rem/1.75 Fraunces,Georgia,serif;text-align:center;
+background:radial-gradient(ellipse at 50% 0,#2a1f5c 0,transparent 60%),radial-gradient(ellipse at 100% 100%,#3a1840 0,transparent 55%),var(--sky);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+background-image:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 78% 8%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 40% 62%,#fff 50%,transparent),radial-gradient(1px 1px at 90% 55%,#fff 50%,transparent),radial-gradient(1px 1px at 22% 88%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 65% 92%,#fff 50%,transparent),radial-gradient(1px 1px at 5% 48%,#fff 50%,transparent);animation:tw 6s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.2}}
+main{position:relative;max-width:620px;margin:auto;padding:36px 20px 70px}
+h1{font-weight:300;font-style:italic;font-size:clamp(3.6rem,18vw,6.5rem);line-height:1;margin:0;color:var(--star);text-shadow:0 0 30px #ff9fb255}
+h2{font-weight:300;font-style:italic;color:var(--rose);font-size:1.7rem;margin:0 0 10px}
 #sky{position:relative;width:min(100%,400px);aspect-ratio:5/6;margin:18px auto}
 svg{position:absolute;inset:0;width:100%;height:100%}
 line{stroke:var(--star);stroke-width:.4;stroke-dasharray:80;stroke-dashoffset:80;transition:stroke-dashoffset 1s}
@@ -21,16 +26,31 @@ line.on{stroke-dashoffset:0}
 .star{position:absolute;width:52px;height:52px;margin:-26px;border:0;background:none;color:var(--rose);font-size:1.7rem;cursor:pointer;animation:pulse 2.4s infinite}
 .star.on{color:var(--star);animation:none;text-shadow:0 0 14px var(--star),0 0 30px var(--rose)}
 @keyframes pulse{50%{opacity:.4}}
-button:focus-visible{outline:2px solid var(--star);border-radius:50%}
+button:focus-visible{outline:2px solid var(--star);border-radius:12px}
 #words{min-height:11em;font-size:1.25rem;font-style:italic}
-#count,.quiet{font-size:.85rem;opacity:.75}
+#count{font-size:.85rem;opacity:.75}
 .plain{background:none;border:0;color:var(--ink);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer}
-#letter{text-align:left;background:#fbf5e9;color:#2b2147;padding:32px 24px;margin-top:40px;border-radius:200px 200px 6px 6px;padding-top:80px}
-#letter h2{color:#a8385a;text-align:center}
-#open{display:block;margin:40px auto 0;padding:14px 26px;border:1px solid var(--rose);border-radius:40px;background:none;color:var(--star);font:inherit;cursor:pointer}
-#secret{font-size:1.5rem;font-style:italic;color:var(--star)}
+.divider{margin:54px 0 30px;color:var(--rose);letter-spacing:.7em;font-size:.9rem;opacity:.8}
+.card{background:linear-gradient(160deg,#ffffff14,#ffffff05);border:1px solid #fff3cf33;border-radius:22px;padding:30px 24px;box-shadow:0 0 40px #ff9fb214 inset,0 10px 40px #0006;backdrop-filter:blur(6px)}
+#letter{text-align:left}
+#letter h2{text-align:center;font-size:2rem}
+#letter p{margin:0 0 1em}
+#letter .sign{text-align:right;color:var(--star)}
+#quote{min-height:6em;font-size:1.3rem;font-style:italic;color:var(--star);display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+#between svg{position:static;max-width:420px;height:auto;overflow:visible;margin:0 auto 10px;display:block}
+#between path{fill:none;stroke:var(--rose);stroke-width:.4;stroke-dasharray:1.4 1.8}
+#between text{fill:var(--ink);font:italic 3.2px Fraunces,Georgia,serif;text-anchor:middle}
+.env{display:block;width:100%;margin:12px 0;padding:16px 18px;border:1px solid #fff3cf33;border-radius:16px;background:#ffffff0a;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:box-shadow .3s}
+.env b{display:block;font-weight:300;font-style:italic;font-size:1.15rem;color:var(--rose)}
+.env b::before{content:"✦ ";color:var(--star)}
+.env span{display:none;margin-top:8px;font-style:italic}
+.env.open{box-shadow:0 0 24px #ff9fb233;border-color:#ff9fb2aa}
+.env.open span{display:block}
+#open{display:block;margin:40px auto 0;padding:14px 26px;border:1px solid var(--rose);border-radius:40px;background:none;color:var(--star);font:inherit;cursor:pointer;box-shadow:0 0 20px #ff9fb233}
+#secret{font-size:1.45rem;font-style:italic;color:var(--star);text-shadow:0 0 20px #ff9fb266}
+.quiet{font-size:.85rem;opacity:.75;margin-top:36px}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.star{animation:none}line{transition:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.star,body::before{animation:none}line{transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -43,13 +63,35 @@ button:focus-visible{outline:2px solid var(--star);border-radius:50%}
 <button class="plain" id="all">Light all the stars</button>
 
 <div id="end" hidden>
-<section id="letter">
+<div class="divider">✦ ✦ ✦</div>
+<section id="letter" class="card">
 <h2>Dear Divya,</h2>
 <p>My love,</p>
 <p>I don't need a special occasion to remind you that you are special to me. I just wanted you to have a place where you can come back and find a few words written with you in mind.</p>
 <p>I love the thought of getting to know you more, discovering the little things that make you smile, and making memories that belong to us. I don't expect every day to be perfect. I only hope we keep choosing honesty, patience, laughter, and each other through all the ordinary days too.</p>
 <p>If this page could say one thing clearly, it would be this: you are loved, you are appreciated, and I am grateful that our paths crossed.</p>
-<p>Always with affection,<br><em>Your person ♡</em></p>
+<p class="sign">Always with affection,<br><em>Your person ♡</em></p>
+</section>
+
+<div class="divider">✦ ✦ ✦</div>
+<section id="between">
+<h2>Between us</h2>
+<svg viewBox="0 0 100 44" role="img" aria-label="Two distant points joined by a thread of light">
+<path d="M10 32 Q50 -10 90 32"/>
+<circle cx="10" cy="32" r="2" fill="#fff3cf"/><circle cx="90" cy="32" r="2" fill="#ff9fb2"/>
+<circle r="1.2" fill="#fff3cf"><animateMotion dur="5s" repeatCount="indefinite" path="M10 32 Q50 -10 90 32"/></circle>
+<text x="10" y="40">me</text><text x="90" y="40">you</text><text x="50" y="30">same moon, different window</text>
+</svg>
+<p>We haven't met yet. We have only words, voices and time, and somehow that already feels like enough to build on.</p>
+<div class="card"><div id="quote" aria-live="polite">Distance only decides where our hands are. It has no say over where our hearts are.</div></div>
+<button class="plain" id="nextq" style="margin-top:10px">Another one</button>
+
+<div class="divider">✦ ✦ ✦</div>
+<h2>Open when...</h2>
+<button class="env"><b>you miss me</b><span>Close your eyes and remember that somewhere far away, someone is thinking of you right now. Missing each other only proves this is real.</span></button>
+<button class="env"><b>you can't sleep</b><span>Look up. Wherever you are, it is the same sky I am under. Rest now. I'll be in your next message.</span></button>
+<button class="env"><b>you doubt us</b><span>Doubt is normal when we can't touch. Tell me what scares you. I would always rather hear it than lose you to silence.</span></button>
+<button class="env"><b>the day we finally meet</b><span>I already know I'll be nervous, smiling too much, and not finding the right words. Please be patient with me. I have waited for this.</span></button>
 </section>
 <button id="open">Open your last message</button>
 <p id="secret" hidden>If I had to choose one place to return to after a long day, it would be wherever I can find you. Thank you for being part of my story, Divya. ❤️</p>
@@ -89,6 +131,10 @@ function light(i){
 }
 document.getElementById('all').onclick=()=>points.forEach((_,i)=>light(i));
 document.getElementById('open').onclick=function(){document.getElementById('secret').hidden=false;this.hidden=true};
+const qs=["Distance only decides where our hands are. It has no say over where our hearts are.","Every message from you crosses a whole map to reach me, and still lands softly.","I have never held your hand, and still I know how it would feel to come home to you.","We are proof that two people can be close without sharing a room.","The miles are only a number. The way you matter to me is not.","Somewhere there is a day I will finally see you in person, and I am already looking forward to it.","We are building something real out of words, patience and time. That is what makes it strong.","Missing you is just love with nowhere to go yet.","Same moon, different window."];
+let qi=0;const qe=document.getElementById('quote');
+document.getElementById('nextq').onclick=()=>{qe.style.opacity=0;setTimeout(()=>{qi=(qi+1)%qs.length;qe.textContent=qs[qi];qe.style.opacity=1},300)};
+document.querySelectorAll('.env').forEach(e=>e.onclick=()=>e.classList.toggle('open'));
 </script>
 </body>
 </html>
