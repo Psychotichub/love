@@ -238,18 +238,30 @@ line.on {
   background: none;
   color: var(--rose);
   font-size: 1.75rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 1;
   cursor: pointer;
-  transform: translate3d(0, 0, 0) scale(1);
-  scale: 1;
+  transform: translate3d(0, 0, 0);
   will-change: transform, opacity;
   text-shadow: 0 0 10px #ff9fb266;
-  transition: color 0.3s, text-shadow 0.3s, scale 0.25s ease;
+  transition: color 0.3s, text-shadow 0.3s;
   @media (prefers-reduced-motion: no-preference) {
     animation: pulse 2.8s ease-in-out infinite;
   }
 }
 
-.star:hover {
+.star-glyph {
+  display: block;
+  line-height: 1;
+  scale: 1;
+  transition: scale 0.25s ease;
+  pointer-events: none;
+}
+
+.star:hover .star-glyph,
+.star:focus-visible .star-glyph {
   scale: 1.25;
 }
 

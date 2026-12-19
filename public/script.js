@@ -71,7 +71,10 @@ let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
 const STAR_COUNT = 160;
 const STAR_COLORS = ['#ffffff', '#fff3cf', '#ff9fb2', '#d6ccff'];
+const HEART_COUNT = 26;
+const HEART_COLORS = ['#ff9fb2', '#ffd0da', '#fff3cf', '#e4d4ff'];
 const bgStars = Array.from({ length: STAR_COUNT }, () => makeStar(true));
+const hearts = Array.from({ length: HEART_COUNT }, () => makeHeart(true));
 const bursts = [];
 const meteors = [];
 
@@ -85,6 +88,88 @@ function makeStar(randomZ = false) {
     twinkleOffset: Math.random() * Math.PI * 2,
     twinkleSpeed: Math.random() * 0.0014 + 0.0006,
   };
+}
+
+function makeHeart(randomZ = false) {
+  return {
+    x: (Math.random() - 0.5) * 1500,
+    y: (Math.random() - 0.5) * 1100,
+    z: randomZ ? 120 + Math.random() * 780 : 980,
+    size: 12 + Math.random() * 16,
+    spin: Math.random() * Math.PI * 2,
+    spinSpeed: (0.006 + Math.random() * 0.014) * (Math.random() < 0.5 ? 1 : -1),
+    tilt: (Math.random() - 0.5) * 0.8,
+    color: HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)],
+  };
+}
+
+function traceHeart(size) {
+  ctx.moveTo(0, size * 0.32);
+  ctx.bezierCurveTo(-size * 0.02, size * 0.08, -size * 0.52, size * 0.02, -size * 0.52, -size * 0.28);
+  ctx.bezierCurveTo(-size * 0.52, -size * 0.62, -size * 0.16, -size * 0.7, 0, -size * 0.36);
+  ctx.bezierCurveTo(size * 0.16, -size * 0.7, size * 0.52, -size * 0.62, size * 0.52, -size * 0.28);
+  ctx.bezierCurveTo(size * 0.52, size * 0.02, size * 0.02, size * 0.08, 0, size * 0.32);
+}
+
+function paintHeart(h, sx, sy, scale, alpha) {
+  const size = Math.min(46, Math.max(6, h.size * scale));
+  const turn = Math.cos(h.spin);
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.rotate(h.tilt);
+  if (Math.abs(turn) < 0.12) {
+    ctx.globalAlpha = alpha * 0.45;
+    ctx.strokeStyle = h.color;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(0, -size * 0.55);
+    ctx.lineTo(0, size * 0.38);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  ctx.scale(turn, 1);
+  ctx.fillStyle = h.color;
+  ctx.globalAlpha = alpha * 0.22;
+  ctx.beginPath();
+  traceHeart(size * 1.85);
+  ctx.fill();
+  ctx.globalAlpha = alpha * (0.55 + 0.45 * Math.abs(turn));
+  ctx.beginPath();
+  traceHeart(size);
+  ctx.fill();
+  ctx.globalAlpha = alpha * 0.4;
+  ctx.fillStyle = '#fff6f8';
+  ctx.beginPath();
+  ctx.ellipse(-size * 0.2, -size * 0.3, size * 0.11, size * 0.06, -0.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function renderHearts(driftX, driftY, advance) {
+  const cx = viewW / 2;
+  const cy = viewH / 2;
+  const fov = 420;
+  for (let i = 0; i < hearts.length; i++) {
+    const h = hearts[i];
+    if (advance) {
+      h.z -= 0.22;
+      h.y -= 0.36;
+      h.spin += h.spinSpeed;
+      if (h.z < 80 || h.y < -780) {
+        hearts[i] = makeHeart(false);
+        hearts[i].y = 680;
+        continue;
+      }
+    }
+    const scale = fov / h.z;
+    const sx = cx + (h.x - driftX) * scale;
+    const sy = cy + (h.y - driftY) * scale;
+    if (sx < -48 || sx > viewW + 48 || sy < -48 || sy > viewH + 48) continue;
+    const depthFade = Math.min(1, (1 - h.z / 1280) * 1.15);
+    paintHeart(h, sx, sy, scale, 0.22 + depthFade * 0.48);
+  }
+  ctx.globalAlpha = 1;
 }
 
 function resizeCanvas() {
@@ -145,6 +230,7 @@ function renderStarfieldStatic() {
     ctx.arc(sx, sy, r, 0, Math.PI * 2);
     ctx.fill();
   }
+  renderHearts(0, 0, false);
   ctx.globalAlpha = 1;
 }
 
@@ -187,6 +273,8 @@ function updateAndRenderStarfield(now, px, py) {
       ctx.fill();
     }
   }
+
+  renderHearts(driftX, driftY, true);
 
   maybeSpawnMeteor();
   for (let i = meteors.length - 1; i >= 0; i--) {
@@ -267,7 +355,11 @@ const stars = points.map((_, i) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'star';
-  b.textContent = '✦';
+  const glyph = document.createElement('span');
+  glyph.className = 'star-glyph';
+  glyph.textContent = '✦';
+  glyph.setAttribute('aria-hidden', 'true');
+  b.append(glyph);
   b.setAttribute('aria-label', 'Star ' + (i + 1));
   b.addEventListener('click', () => light(i));
   sky.append(b);
