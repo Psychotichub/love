@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141033">
+<title>A Universe Called Divya</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300&display=swap');
+:root{--sky:#141033;--star:#fff3cf;--rose:#ff9fb2;--ink:#ded8f5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sky);color:var(--ink);font:300 1.05rem/1.7 Fraunces,Georgia,serif;text-align:center}
+main{max-width:620px;margin:auto;padding:36px 20px 70px}
+h1{font-weight:300;font-style:italic;font-size:clamp(3.6rem,18vw,6.5rem);line-height:1;margin:0;color:var(--star)}
+h2{font-weight:300;color:var(--rose);font-size:1.7rem;margin:0 0 8px}
+#sky{position:relative;width:min(100%,400px);aspect-ratio:5/6;margin:18px auto}
+svg{position:absolute;inset:0;width:100%;height:100%}
+line{stroke:var(--star);stroke-width:.4;stroke-dasharray:80;stroke-dashoffset:80;transition:stroke-dashoffset 1s}
+line.on{stroke-dashoffset:0}
+.star{position:absolute;width:52px;height:52px;margin:-26px;border:0;background:none;color:var(--rose);font-size:1.7rem;cursor:pointer;animation:pulse 2.4s infinite}
+.star.on{color:var(--star);animation:none;text-shadow:0 0 14px var(--star),0 0 30px var(--rose)}
+@keyframes pulse{50%{opacity:.4}}
+button:focus-visible{outline:2px solid var(--star);border-radius:50%}
+#words{min-height:11em;font-size:1.25rem;font-style:italic}
+#count,.quiet{font-size:.85rem;opacity:.75}
+.plain{background:none;border:0;color:var(--ink);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer}
+#letter{text-align:left;background:#fbf5e9;color:#2b2147;padding:32px 24px;margin-top:40px;border-radius:200px 200px 6px 6px;padding-top:80px}
+#letter h2{color:#a8385a;text-align:center}
+#open{display:block;margin:40px auto 0;padding:14px 26px;border:1px solid var(--rose);border-radius:40px;background:none;color:var(--star);font:inherit;cursor:pointer}
+#secret{font-size:1.5rem;font-style:italic;color:var(--star)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.star{animation:none}line{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<h1>Divya</h1>
+<p>A little corner of my universe.<br>Seven stars are waiting. Touch each one.</p>
+<div id="sky"><svg viewBox="0 0 100 120" aria-hidden="true"></svg></div>
+<p id="count" aria-live="polite">0 of 7 stars lit</p>
+<div id="words" aria-live="polite">Some people make the world feel softer just by being in it. You are that kind of person to me.</div>
+<button class="plain" id="all">Light all the stars</button>
+
+<div id="end" hidden>
+<section id="letter">
+<h2>Dear Divya,</h2>
+<p>My love,</p>
+<p>I don't need a special occasion to remind you that you are special to me. I just wanted you to have a place where you can come back and find a few words written with you in mind.</p>
+<p>I love the thought of getting to know you more, discovering the little things that make you smile, and making memories that belong to us. I don't expect every day to be perfect. I only hope we keep choosing honesty, patience, laughter, and each other through all the ordinary days too.</p>
+<p>If this page could say one thing clearly, it would be this: you are loved, you are appreciated, and I am grateful that our paths crossed.</p>
+<p>Always with affection,<br><em>Your person ♡</em></p>
+</section>
+<button id="open">Open your last message</button>
+<p id="secret" hidden>If I had to choose one place to return to after a long day, it would be wherever I can find you. Thank you for being part of my story, Divya. ❤️</p>
+<p class="quiet">The universe is a little more beautiful with you in it.</p>
+</div>
+</main>
+<script>
+const points=[[22,10],[22,60],[22,110],[56,104],[81,80],[81,40],[56,16]];
+const texts=[
+["Your presence","Somehow, even an ordinary day feels different when you are part of it."],
+["Your little details","The small things that make you you are often the things I find most lovely."],
+["Your place in my heart","You have a place in my thoughts that no one else could simply take."],
+["Something about you","It is not only how beautiful you are. It is the way your presence can turn an ordinary moment into one I want to keep."],
+["Things I don't always say","Even when I cannot find the perfect words, please never mistake my silence for a lack of feeling."],
+["The quiet things","Remembering, checking in, wanting to hear about your day, and hoping life is gentle with you."],
+["A thought to keep","I want to love the quiet afternoons, the silly conversations, the imperfect days, and all the little chapters in between."]];
+const sky=document.getElementById('sky'),svg=sky.querySelector('svg'),words=document.getElementById('words'),end=document.getElementById('end');
+const lit=new Set();
+const lines=points.map((p,i)=>{
+ const q=points[(i+1)%7],l=document.createElementNS('http://www.w3.org/2000/svg','line');
+ [['x1',p[0]],['y1',p[1]],['x2',q[0]],['y2',q[1]]].forEach(a=>l.setAttribute(...a));
+ svg.append(l);return l;
+});
+const stars=points.map((p,i)=>{
+ const b=document.createElement('button');
+ b.className='star';b.textContent='✦';b.setAttribute('aria-label','Star '+(i+1));
+ b.style.left=p[0]+'%';b.style.top=p[1]/1.2+'%';
+ b.onclick=()=>light(i);
+ sky.append(b);return b;
+});
+function light(i){
+ lit.add(i);stars[i].classList.add('on');
+ lines.forEach((l,j)=>l.classList.toggle('on',lit.has(j)&&lit.has((j+1)%7)));
+ words.innerHTML='<h2>'+texts[i][0]+'</h2>'+texts[i][1];
+ document.getElementById('count').textContent=lit.size===7?'Your constellation is complete. Scroll down.':lit.size+' of 7 stars lit';
+ if(lit.size===7){end.hidden=false;document.getElementById('all').hidden=true}
+}
+document.getElementById('all').onclick=()=>points.forEach((_,i)=>light(i));
+document.getElementById('open').onclick=function(){document.getElementById('secret').hidden=false;this.hidden=true};
+</script>
+</body>
+</html>
